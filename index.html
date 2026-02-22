@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Anime Multiverse Battle</title>
+
+<style>
+body{
+margin:0;
+font-family:Arial;
+background:black;
+color:white;
+display:flex;
+justify-content:center;
+align-items:flex-start;
+min-height:100vh;
+overflow:auto;
+padding:20px;
+}
+
+.container{text-align:center;}
+input{
+padding:10px;
+border:none;
+border-radius:8px;
+margin:10px;
+}
+button{
+padding:10px 25px;
+border:none;
+border-radius:10px;
+background:#ff4757;
+color:white;
+cursor:pointer;
+transition:0.3s;
+}
+button:hover{transform:scale(1.1);}
+
+.card{
+margin-top:20px;
+padding:20px;
+background:rgba(255,255,255,0.1);
+border-radius:15px;
+animation:zoom 0.6s ease;
+}
+
+img{
+width:200px;
+max-width:90%;
+border-radius:12px;
+}
+
+.slogan{
+font-style:italic;
+color:yellow;
+margin-top:10px;
+}
+
+@keyframes zoom{
+from{transform:scale(0.5);opacity:0}
+to{transform:scale(1);opacity:1}
+}
+</style>
+</head>
+
+<body>
+
+<div class="container" id="startScreen">
+<h1>Enter Your Name</h1>
+<input id="username" placeholder="Your Name">
+<br>
+<button onclick="start()">SELECT</button>
+</div>
+
+<script>
+// Characters with images, slogans, power stats
+const characters = [
+{name:"Goku",power:800000,speed:850000,iq:700000,ability:900000,img:"https://i.ibb.co/PLzFjTh/ba57151b183262f9273aaa211cdbea90.jpg", slogan:"Never give up! Your strength is limitless!", weight:5},
+{name:"Vegeta",power:790000,speed:820000,iq:750000,ability:850000,img:"https://i.ibb.co/PzZJd8f9/f2f49b2454ac8c53a2b71abe2f52d1b1.jpg", slogan:"Pride fuels power. Show them your might!", weight:15},
+{name:"Beerus",power:920000,speed:900000,iq:800000,ability:950000,img:"PUT_BEERUS_IMAGE", slogan:"Stay calm… but strike with divine force!", weight:5},
+{name:"Broly",power:850000,speed:780000,iq:400000,ability:880000,img:"https://i.ibb.co/xqpXbXLR/652b9f888cf1705857b8940e2498ceb8.jpg", slogan:"Unleash the fury within!", weight:15},
+{name:"Naruto",power:830000,speed:820000,iq:750000,ability:880000,img:"https://i.ibb.co/WpjBzpcf/1dfb64b9e9a219f5a218abb4e2c32d03.jpg", slogan:"Believe it! You can surpass any limit!", weight:20},
+{name:"Sasuke",power:780000,speed:810000,iq:820000,ability:870000,img:"https://i.ibb.co/spL1KVLr/84fe7604763b429cc06c5967b1939895.jpg", slogan:"Focus sharp, strike faster. You can win!", weight:20},
+{name:"Madara",power:870000,speed:800000,iq:900000,ability:920000,img:"https://i.ibb.co/3yPPtQ4F/ddfe71c49dd821f489ca5253b691c2df.jpg", slogan:"Strategy and power go hand in hand. Don’t falter!", weight:15},
+{name:"Sakura",power:700000,speed:700000,iq:650000,ability:720000,img:"https://i.ibb.co/WW4N7Wys/13e0b0eaee66cd6138396077758b455c.jpg", slogan:"Your heart guides your strength!", weight:20},
+{name:"Yoriichi",power:880000,speed:900000,iq:800000,ability:910000,img:"https://i.ibb.co/6RL57h2H/b62e492d47b130f5c9acf3ae0cb1debb.jpg", slogan:"Precision and courage carve your path!", weight:15},
+{name:"Muzan",power:760000,speed:700000,iq:850000,ability:880000,img:"https://i.ibb.co/DPCnY8Yz/34398655f2c25e2d831f5f03e7a7c85c.jpg", slogan:"Adapt, survive, conquer!", weight:15},
+{name:"Kokushibo",power:720000,speed:750000,iq:780000,ability:850000,img:"https://i.ibb.co/1Jqb5MD5/26d51725d2436d7f6086f590cde7186f.jpg", slogan:"Master your blade, master your fate!", weight:15},
+{name:"Akaza",power:650000,speed:700000,iq:600000,ability:750000,img:"https://i.ibb.co/9P3cnJG/1c42c97f6d734461883d6a0eb6ee3563.jpg", slogan:"Keep moving forward, strength is earned!", weight:20},
+{name:"Tanjiro",power:690000,speed:720000,iq:650000,ability:800000,img:"https://i.ibb.co/43zTwg3/7d9de622cb000470187765727e8c0b08.jpg", slogan:"Kindness and determination overcome all!", weight:20},
+{name:"Zenitsu",power:600000,speed:850000,iq:500000,ability:780000,img:"https://i.ibb.co/7xvQgCM6/cd15d7ee8a167096cd4e2a5ce0fccd64.jpg", slogan:"Fear fuels speed… trust yourself!", weight:20},
+{name:"Inosuke",power:620000,speed:700000,iq:450000,ability:720000,img:"https://i.ibb.co/DH4tBvkY/ebdf6716dd0662a7aff3028720c60b50.jpg", slogan:"Wild heart, fierce spirit! Don’t hold back!", weight:20},
+{name:"Luffy",power:820000,speed:850000,iq:650000,ability:900000,img:"https://i.ibb.co/JWN2g9yB/bfc8f4057fa5153591db636556694715.jpg", slogan:"Stretch your limits! Adventure is victory!", weight:20},
+{name:"Zoro",power:770000,speed:720000,iq:600000,ability:850000,img:"https://i.ibb.co/TBNxCPqw/b9cf9af2359e7ea0b71c54a7a2c422b9.jpg", slogan:"Sharpen your mind, sharpen your blade!", weight:20},
+{name:"Kaido",power:900000,speed:780000,iq:700000,ability:920000,img:"https://i.ibb.co/1G1J09FN/d2dac8cafa0070cc2bb71c04dff85a09.jpg", slogan:"Power is in your hands, take it!", weight:15},
+{name:"Shanks",power:910000,speed:800000,iq:850000,ability:930000,img:"https://i.ibb.co/LXBqfxJj/fc4bdad566309b00d6f60784217afbd2.jpg", slogan:"Courage conquers any storm!", weight:15},
+{name:"Gojo",power:860000,speed:870000,iq:900000,ability:950000,img:"https://i.ibb.co/JWy4TzMF/c8b7413ccd33544ab59691a09a7b4107.jpg", slogan:"Infinite possibilities await! Step forward!", weight:20},
+{name:"Sukuna",power:890000,speed:850000,iq:880000,ability:940000,img:"https://i.ibb.co/wFgRXcLq/df6416b6af5058e36c5d11f457e3282a.jpg", slogan:"Fear is just the start. Claim your power!", weight:20},
+{name:"Eren",power:840000,speed:650000,iq:750000,ability:900000,img:"https://i.ibb.co/8LnjffLp/cd73da420a6a8fc6284daca9e4457eaf.jpg", slogan:"Determination breaks all walls!", weight:20},
+{name:"Levi",power:600000,speed:880000,iq:700000,ability:760000,img:"https://i.ibb.co/8gsKWmmK/59c5742bc5a3f98331a78b24670378c6.jpg", slogan:"Precision wins the fight!", weight:20},
+{name:"Mikasa",power:620000,speed:850000,iq:680000,ability:750000,img:"https://i.ibb.co/Csvqkwfh/39152a369a81e69f4683520181f9a9f9.jpg", slogan:"Protect, fight, conquer – strength is yours!", weight:20}
+];
+
+// Weighted random selection function
+function getRandomCharacter(){
+  const weightedArray = [];
+  characters.forEach(c=>{
+    for(let i=0;i<c.weight;i++){
+      weightedArray.push(c);
+    }
+  });
+  return weightedArray[Math.floor(Math.random()*weightedArray.length)];
+}
+
+let currentUser="";
+let selectedCharacter=null;
+
+function start(){
+  const user=document.getElementById("username").value;
+  if(!user){alert("Enter name");return;}
+  currentUser=user;
+  generate();
+}
+
+function generate(){
+  selectedCharacter=getRandomCharacter();
+  localStorage.setItem(currentUser,JSON.stringify(selectedCharacter));
+
+  document.body.innerHTML=`
+<div class="container">
+<h2>${currentUser} awakened ${selectedCharacter.name}!</h2>
+<div class="card">
+<img src="${selectedCharacter.img}">
+<p>Power: ${selectedCharacter.power}</p>
+<p>Speed: ${selectedCharacter.speed}</p>
+<p>IQ: ${selectedCharacter.iq}</p>
+<p>Ability: ${selectedCharacter.ability}</p>
+<p class="slogan">"${selectedCharacter.slogan}"</p>
+</div>
+
+<h3>⚔️ Battle Mode ⚔️</h3>
+<input id="friendName" placeholder="Friend name">
+<button onclick="battle()">FIGHT</button>
+<div id="battleResult"></div>
+</div>
+  `;
+}
+
+// Battle with luck factor
+function battle(){
+  const friend=document.getElementById("friendName").value;
+  if(!localStorage.getItem(friend)){alert("Friend must select first!"); return;}
+  const friendChar=JSON.parse(localStorage.getItem(friend));
+
+  const luck = Math.random()*50000; 
+  const friendLuck = Math.random()*50000;
+
+  const myScore = selectedCharacter.power*0.5 + selectedCharacter.speed*0.2 + selectedCharacter.iq*0.15 + selectedCharacter.ability*0.15 + luck;
+  const friendScore = friendChar.power*0.5 + friendChar.speed*0.2 + friendChar.iq*0.15 + friendChar.ability*0.15 + friendLuck;
+
+  let winner;
+  if(myScore>friendScore){ winner=currentUser; }
+  else if(myScore<friendScore){ winner=friend; }
+  else{ winner="Draw!"; }
+
+  document.getElementById("battleResult").innerHTML=
+  `${selectedCharacter.name} VS ${friendChar.name}<br>🏆 Winner: ${winner}`;
+}
+</script>
+
+</body>
+</html>
